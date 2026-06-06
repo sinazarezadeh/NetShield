@@ -1,0 +1,55 @@
+network:
+  interface: "eth0"
+  bpf_filter: ""           # BPF filter string, e.g. "not port 22"
+  promiscuous: false
+
+detection:
+  window_size: 10          # seconds per aggregation window
+  model_path: "models/netshield_model.h5"
+  ml_threshold: 0.7        # minimum ML confidence to act on
+  rule_threshold: 0.8
+  ensemble_ml_weight: 0.6
+  ensemble_rule_weight: 0.4
+
+mitigation:
+  auto_block: true
+  block_duration: 3600     # seconds (1 hour)
+  whitelist:
+    - "127.0.0.1"
+    - "::1"
+    # Add trusted IPs here — they will never be blocked
+
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+  password: null
+  event_queue_key: "netshield:events"
+  blocklist_key: "netshield:blocklist"
+
+logging:
+  level: "INFO"
+  file: "logs/netshield.log"
+  json_format: true
+  max_bytes: 10485760      # 10 MB per log file
+  backup_count: 5
+
+thresholds:
+  port_scan_unique_ports: 20    # unique dest ports in window
+  port_scan_window: 10
+  ddos_packet_rate: 1000        # packets/sec
+  ddos_byte_rate: 10485760      # bytes/sec (10 MB/s)
+  brute_force_ports:
+    - 22    # SSH
+    - 21    # FTP
+    - 23    # Telnet
+    - 3389  # RDP
+    - 5900  # VNC
+    - 3306  # MySQL
+    - 5432  # PostgreSQL
+    - 1433  # MSSQL
+  brute_force_attempts: 10      # hits to auth ports in window
+  syn_flood_ratio: 0.9          # SYN / total-TCP ratio
+  syn_flood_rate: 500           # packets/sec
+  icmp_flood_rate: 100          # ICMP packets/sec
+  udp_flood_rate: 500           # UDP packets/sec

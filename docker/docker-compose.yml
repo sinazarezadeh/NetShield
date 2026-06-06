@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --save 60 1 --loglevel warning
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  netshield:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    # Host networking + CAP_NET_RAW is required for raw packet capture
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    privileged: true
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../config:/app/config:ro
+      - ../logs:/app/logs
+      - ../models:/app/models
+    environment:
+      - NETSHIELD_INTERFACE=${NETSHIELD_INTERFACE:-eth0}
+    command: >
+      python main.py
+        --config config/netshield.yaml
+        start
+        --interface ${NETSHIELD_INTERFACE:-eth0}
+
+volumes:
+  redis_data:
