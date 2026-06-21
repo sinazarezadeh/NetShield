@@ -1,6 +1,6 @@
 ﻿<br>
 <p align="center">
-  <h1 align="center">ðŸ›¡ï¸ NetShield</h1>
+  <h1 align="center">NetShield</h1>
   <p align="center">
     <b>AI-Powered Intrusion Detection & Prevention System</b><br>
     Real-time network threat detection using machine learning and automated mitigation
